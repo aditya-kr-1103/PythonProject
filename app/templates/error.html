@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% set title = "Error" %}
+{% block content %}
+<section class="panel error-panel">
+  <p class="eyebrow">{{ status_code }}</p>
+  <h1>{{ detail }}</h1>
+  <a class="button primary" href="/dashboard">Return to dashboard</a>
+</section>
+{% endblock %}
