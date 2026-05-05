@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title or "ProjectFlow" }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/styles.css') }}">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/dashboard"><span class="brand-mark">PF</span>ProjectFlow</a>
+      {% if user %}
+      <nav class="nav">
+        <a href="/dashboard">Dashboard</a>
+        <form method="post" action="/logout">
+          <button class="ghost" type="submit">Logout</button>
+        </form>
+      </nav>
+      {% endif %}
+    </header>
+    <main class="shell">
+      {% block content %}{% endblock %}
+    </main>
+    <script>
+      document.addEventListener("submit", (event) => {
+        const button = event.target.querySelector("button[type='submit']");
+        if (!button || button.dataset.keepLabel === "true") return;
+        button.textContent = button.dataset.loadingText || "Saving...";
+        button.setAttribute("aria-busy", "true");
+      });
+    </script>
+  </body>
+</html>

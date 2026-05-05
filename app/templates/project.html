@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% set title = project.name %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">{{ membership.role.value }}</p>
+    <h1>{{ project.name }}</h1>
+    {% if project.description %}<p class="muted">{{ project.description }}</p>{% endif %}
+  </div>
+  <div class="head-actions">
+    <a class="button ghost" href="/dashboard">Back</a>
+    {% if membership.role.value == "Admin" %}
+    <form method="post" action="/projects/{{ project.id }}/delete">
+      <button class="ghost danger-text" type="submit" data-loading-text="Deleting...">Delete Project</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+{% if saved %}
+<p class="notice">Changes saved.</p>
+{% endif %}
+
+<section class="two-col wide-left">
+  <div class="panel">
+    <div class="section-title">
+      <h2>Tasks</h2>
+    </div>
+    {% if membership.role.value == "Admin" %}
+    <form class="compact-form project-edit" method="post" action="/projects/{{ project.id }}">
+      <input name="name" value="{{ project.name }}" required minlength="2" maxlength="140" aria-label="Project name">
+      <textarea name="description" maxlength="2000" aria-label="Project description">{{ project.description or "" }}</textarea>
+      <button class="ghost" type="submit">Update Project</button>
+    </form>
+    {% endif %}
+    {% if membership.role.value == "Admin" %}
+    <form class="task-form" method="post" action="/projects/{{ project.id }}/tasks">
+      <input name="title" placeholder="Task title" required minlength="2" maxlength="180">
+      <select name="assignee_id">
+        <option value="">Unassigned</option>
+        {% for member in project.members %}
+        <option value="{{ member.user.id }}">{{ member.user.name }}</option>
+        {% endfor %}
+      </select>
+      <input type="date" name="due_date">
+      <textarea name="description" placeholder="Details" maxlength="3000"></textarea>
+      <button class="primary" type="submit">Add Task</button>
+    </form>
+    {% endif %}
+    <div class="task-list">
+      {% for task in tasks %}
+      <article class="task">
+        <div class="task-main">
+          <h3>{{ task.title }}</h3>
+          <p class="muted">
+            {{ task.assignee.name if task.assignee else "Unassigned" }}
+            {% if task.due_date %} | due {{ task.due_date.date() }}{% endif %}
+          </p>
+          {% if task.description %}<p>{{ task.description }}</p>{% endif %}
+        </div>
+        <div class="task-actions">
+          <span class="status-chip {{ task.status.value|lower|replace(' ', '-') }}">{{ task.status.value }}</span>
+          {% if membership.role.value == "Admin" %}
+          <details class="edit-task">
+            <summary class="button ghost">Edit</summary>
+            <form class="task-edit-form" method="post" action="/tasks/{{ task.id }}">
+              <input name="title" value="{{ task.title }}" required minlength="2" maxlength="180" aria-label="Task title">
+              <select name="assignee_id" aria-label="Task assignee">
+                <option value="">Unassigned</option>
+                {% for member in project.members %}
+                <option value="{{ member.user.id }}" {% if task.assignee_id == member.user.id %}selected{% endif %}>{{ member.user.name }}</option>
+                {% endfor %}
+              </select>
+              <input type="date" name="due_date" value="{{ task.due_date.date() if task.due_date else '' }}" aria-label="Task due date">
+              <select name="status" aria-label="Task status">
+                {% for status in statuses %}
+                <option value="{{ status.value }}" {% if task.status == status %}selected{% endif %}>{{ status.value }}</option>
+                {% endfor %}
+              </select>
+              <textarea name="description" maxlength="3000" aria-label="Task details">{{ task.description or "" }}</textarea>
+              <button class="primary" type="submit">Save Task</button>
+            </form>
+          </details>
+          {% endif %}
+          <form method="post" action="/tasks/{{ task.id }}/status">
+            <select name="status" onchange="this.form.submit()">
+              {% for status in statuses %}
+              <option value="{{ status.value }}" {% if task.status == status %}selected{% endif %}>{{ status.value }}</option>
+              {% endfor %}
+            </select>
+          </form>
+          {% if membership.role.value == "Admin" %}
+          <form method="post" action="/tasks/{{ task.id }}/delete">
+            <button class="ghost danger-text icon-button" type="submit" aria-label="Delete task" title="Delete task">x</button>
+          </form>
+          {% endif %}
+        </div>
+      </article>
+      {% else %}
+      <div class="empty-state">
+        <strong>No tasks yet</strong>
+        <span>Add a task with an owner and due date to make progress visible.</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <aside class="panel">
+    <div class="section-title">
+      <h2>Team</h2>
+    </div>
+    {% if membership.role.value == "Admin" %}
+    <form class="compact-form" method="post" action="/projects/{{ project.id }}/members">
+      <input type="email" name="email" placeholder="User email" required>
+      <select name="role">
+        {% for role in roles %}
+        <option value="{{ role.value }}">{{ role.value }}</option>
+        {% endfor %}
+      </select>
+      <button class="primary" type="submit">Save Member</button>
+    </form>
+    {% endif %}
+    <div class="member-list">
+      {% for member in project.members %}
+      <div class="member">
+        <div>
+          <strong>{{ member.user.name }}</strong>
+          <span>{{ member.user.email }}</span>
+        </div>
+        <div class="member-actions">
+          <b class="role-chip">{{ member.role.value }}</b>
+          {% if membership.role.value == "Admin" and member.user_id != project.created_by_id %}
+          <form method="post" action="/projects/{{ project.id }}/members/{{ member.id }}/delete">
+            <button class="ghost danger-text icon-button" type="submit" aria-label="Remove member" title="Remove member">x</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </aside>
+</section>
+{% endblock %}

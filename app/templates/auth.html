@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% set title = "Sign up" if mode == "signup" else "Login" %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-copy">
+    <h1>ProjectFlow</h1>
+    <p>Manage teams, assign work, and keep project progress visible with role-based controls.</p>
+    <div class="auth-points">
+      <div class="auth-point">
+        <strong>Plan</strong>
+        <span>Organize every project in one focused workspace.</span>
+      </div>
+      <div class="auth-point">
+        <strong>Assign</strong>
+        <span>Keep owners, dates, and priorities visible.</span>
+      </div>
+      <div class="auth-point">
+        <strong>Track</strong>
+        <span>See overdue work before it blocks delivery.</span>
+      </div>
+    </div>
+  </div>
+  <form class="panel auth-panel" method="post" action="/{{ mode }}">
+    <div>
+      <h2>{{ "Create account" if mode == "signup" else "Welcome back" }}</h2>
+      <p class="muted">{{ "Start a workspace and invite members." if mode == "signup" else "Login to manage projects and tasks." }}</p>
+    </div>
+    {% if error %}
+    <p class="alert">{{ error }}</p>
+    {% endif %}
+    {% if mode == "signup" %}
+    <label>
+      Name
+      <input name="name" required minlength="2" maxlength="100" autocomplete="name">
+    </label>
+    {% endif %}
+    <label>
+      Email
+      <input type="email" name="email" required autocomplete="email">
+    </label>
+    <label>
+      Password
+      <input type="password" name="password" required minlength="{{ 8 if mode == 'signup' else 1 }}" autocomplete="{{ 'new-password' if mode == 'signup' else 'current-password' }}">
+    </label>
+    <button class="primary" type="submit">{{ "Sign up" if mode == "signup" else "Login" }}</button>
+    <p class="muted">
+      {% if mode == "signup" %}
+      Already have an account? <a href="/login">Login</a>
+      {% else %}
+      New here? <a href="/signup">Create an account</a>
+      {% endif %}
+    </p>
+  </form>
+</section>
+{% endblock %}

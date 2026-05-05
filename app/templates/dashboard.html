@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% set title = "Dashboard" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Dashboard</p>
+    <h1>Work overview</h1>
+  </div>
+  <p class="muted">Signed in as {{ user.name }}</p>
+</section>
+{% if request.query_params.get("deleted") %}
+<p class="notice">Project deleted.</p>
+{% endif %}
+
+<section class="stats-grid">
+  <div class="metric"><span>{{ stats.projects }}</span><p>Projects</p></div>
+  <div class="metric"><span>{{ stats.tasks }}</span><p>Total tasks</p></div>
+  <div class="metric"><span>{{ stats.done }}</span><p>Completed</p></div>
+  <div class="metric danger"><span>{{ stats.overdue }}</span><p>Overdue</p></div>
+</section>
+
+<section class="two-col">
+  <div class="panel">
+    <div class="section-title">
+      <h2>Projects</h2>
+    </div>
+    <form class="compact-form" method="post" action="/projects">
+      <input name="name" placeholder="Project name" required minlength="2" maxlength="140">
+      <textarea name="description" placeholder="Description" maxlength="2000"></textarea>
+      <button class="primary" type="submit">Create Project</button>
+    </form>
+    <div class="list">
+      {% for project in projects %}
+      <a class="project-row" href="/projects/{{ project.id }}">
+        <div>
+          <strong>{{ project.name }}</strong>
+          <span class="project-meta">{{ project.tasks|length }} tasks | {{ project.members|length }} members</span>
+        </div>
+        <span class="role-chip">Open</span>
+      </a>
+      {% else %}
+      <div class="empty-state">
+        <strong>No projects yet</strong>
+        <span>Create your first project to start tracking team work.</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="section-title">
+      <h2>My assigned tasks</h2>
+    </div>
+    <div class="task-list">
+      {% for task in assigned_tasks %}
+      <article class="task">
+        <div>
+          <h3>{{ task.title }}</h3>
+          <p class="muted">{{ task.project.name }}{% if task.due_date %} | due {{ task.due_date.date() }}{% endif %}</p>
+        </div>
+        <form method="post" action="/tasks/{{ task.id }}/status">
+          <select name="status" onchange="this.form.submit()">
+            {% for status in statuses %}
+            <option value="{{ status.value }}" {% if task.status == status %}selected{% endif %}>{{ status.value }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      </article>
+      {% else %}
+      <div class="empty-state">
+        <strong>No assigned tasks</strong>
+        <span>Assigned work will appear here with due dates and status controls.</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
