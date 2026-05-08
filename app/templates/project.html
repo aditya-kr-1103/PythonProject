@@ -20,6 +20,19 @@
 <p class="notice">Changes saved.</p>
 {% endif %}
 
+<section class="project-summary">
+  <div class="summary-progress">
+    <span class="progress-ring" style="--progress: {{ task_summary.progress }}%"><b>{{ task_summary.progress }}%</b></span>
+    <div>
+      <strong>Project progress</strong>
+      <p class="muted">{{ task_summary.done }} of {{ task_summary.total }} tasks complete</p>
+    </div>
+  </div>
+  <div class="summary-pill todo"><b>{{ task_summary.todo }}</b><span>To Do</span></div>
+  <div class="summary-pill active"><b>{{ task_summary.in_progress }}</b><span>In Progress</span></div>
+  <div class="summary-pill done"><b>{{ task_summary.done }}</b><span>Done</span></div>
+</section>
+
 <section class="two-col wide-left">
   <div class="panel">
     <div class="section-title">
@@ -49,6 +62,7 @@
     <div class="task-list">
       {% for task in tasks %}
       <article class="task">
+        <span class="status-rail {{ task.status.value|lower|replace(' ', '-') }}"></span>
         <div class="task-main">
           <h3>{{ task.title }}</h3>
           <p class="muted">
@@ -122,6 +136,7 @@
     <div class="member-list">
       {% for member in project.members %}
       <div class="member">
+        <span class="member-avatar">{{ member.user.name[:1]|upper }}</span>
         <div>
           <strong>{{ member.user.name }}</strong>
           <span>{{ member.user.email }}</span>

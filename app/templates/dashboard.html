@@ -13,10 +13,22 @@
 {% endif %}
 
 <section class="stats-grid">
-  <div class="metric"><span>{{ stats.projects }}</span><p>Projects</p></div>
-  <div class="metric"><span>{{ stats.tasks }}</span><p>Total tasks</p></div>
-  <div class="metric"><span>{{ stats.done }}</span><p>Completed</p></div>
-  <div class="metric danger"><span>{{ stats.overdue }}</span><p>Overdue</p></div>
+  <div class="metric">
+    <div class="metric-top"><span class="metric-icon projects"></span><span class="metric-value">{{ stats.projects }}</span></div>
+    <p>Projects</p>
+  </div>
+  <div class="metric">
+    <div class="metric-top"><span class="metric-icon tasks"></span><span class="metric-value">{{ stats.tasks }}</span></div>
+    <p>Total tasks</p>
+  </div>
+  <div class="metric">
+    <div class="metric-top"><span class="metric-icon done"></span><span class="metric-value">{{ stats.done }}</span></div>
+    <p>Completed</p>
+  </div>
+  <div class="metric danger">
+    <div class="metric-top"><span class="metric-icon overdue"></span><span class="metric-value">{{ stats.overdue }}</span></div>
+    <p>Overdue</p>
+  </div>
 </section>
 
 <section class="two-col">
@@ -32,11 +44,15 @@
     <div class="list">
       {% for project in projects %}
       <a class="project-row" href="/projects/{{ project.id }}">
-        <div>
-          <strong>{{ project.name }}</strong>
-          <span class="project-meta">{{ project.tasks|length }} tasks | {{ project.members|length }} members</span>
+        <span class="project-avatar">{{ project.name[:1]|upper }}</span>
+        <div class="project-row-main">
+          <div class="project-row-head">
+            <strong>{{ project.name }}</strong>
+            <span class="role-chip">{{ project.progress_percent }}%</span>
+          </div>
+          <span class="project-meta">{{ project.done_task_count }}/{{ project.tasks|length }} tasks complete | {{ project.members|length }} members</span>
+          <span class="progress-track" style="--progress: {{ project.progress_percent }}%"><span></span></span>
         </div>
-        <span class="role-chip">Open</span>
       </a>
       {% else %}
       <div class="empty-state">
@@ -54,7 +70,8 @@
     <div class="task-list">
       {% for task in assigned_tasks %}
       <article class="task">
-        <div>
+        <span class="status-rail {{ task.status.value|lower|replace(' ', '-') }}"></span>
+        <div class="task-main">
           <h3>{{ task.title }}</h3>
           <p class="muted">{{ task.project.name }}{% if task.due_date %} | due {{ task.due_date.date() }}{% endif %}</p>
         </div>

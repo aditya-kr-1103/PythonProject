@@ -209,6 +209,11 @@ def dashboard(request: Request, user: User = Depends(current_user), db: Session 
     assigned_tasks = tasks_query.filter(Task.assignee_id == user.id).order_by(Task.due_date.asc().nullslast()).all()
     now = datetime.now(timezone.utc)
     all_tasks = [task for project in projects for task in project.tasks]
+    for project in projects:
+        task_total = len(project.tasks)
+        done_count = sum(1 for task in project.tasks if task.status == TaskStatus.done)
+        project.done_task_count = done_count
+        project.progress_percent = round((done_count / task_total) * 100) if task_total else 0
     stats = {
         "projects": len(projects),
         "tasks": len(all_tasks),
@@ -276,6 +281,14 @@ def delete_project_form(
 def project_detail(request: Request, project: Project = Depends(get_project_for_user), user: User = Depends(current_user)):
     member = membership_for(project, user.id)
     ordered_tasks = sorted(project.tasks, key=lambda task: (task.status == TaskStatus.done, as_utc(task.due_date) or datetime.max.replace(tzinfo=timezone.utc)))
+    task_total = len(project.tasks)
+    task_summary = {
+        "total": task_total,
+        "todo": sum(1 for task in project.tasks if task.status == TaskStatus.todo),
+        "in_progress": sum(1 for task in project.tasks if task.status == TaskStatus.in_progress),
+        "done": sum(1 for task in project.tasks if task.status == TaskStatus.done),
+        "progress": round((sum(1 for task in project.tasks if task.status == TaskStatus.done) / task_total) * 100) if task_total else 0,
+    }
     return templates.TemplateResponse(
         "project.html",
         {
@@ -287,6 +300,7 @@ def project_detail(request: Request, project: Project = Depends(get_project_for_
             "statuses": list(TaskStatus),
             "roles": list(Role),
             "saved": request.query_params.get("saved"),
+            "task_summary": task_summary,
         },
     )
 
